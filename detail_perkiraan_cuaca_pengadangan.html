@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Cuaca Desa Pengadangan (Pringgasela) - Detail & Prakiraan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#f6f8fb;
+      --card:#ffffff;
+      --text:#1f2937;
+      --muted:#6b7280;
+      --primary:#2563eb;
+      --accent:#e5f0ff;
+      --rad:16px;
+      --shadow:0 8px 24px rgba(0,0,0,.08);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Inter,system-ui,Arial,sans-serif;
+      color:var(--text);
+      background:var(--bg);
+    }
+    header{
+      padding:24px 16px 8px;
+      text-align:center;
+    }
+    .container{
+      max-width:1100px;
+      margin:0 auto;
+      padding:0 16px 40px;
+    }
+    .grid{
+      display:grid;
+      grid-template-columns:1.2fr .8fr;
+      gap:16px;
+    }
+    @media (max-width: 900px){
+      .grid{ grid-template-columns: 1fr; }
+    }
+    .card{
+      background:var(--card);
+      border-radius:var(--rad);
+      box-shadow:var(--shadow);
+      padding:16px;
+    }
+    h1{margin:0;font-size:28px;line-height:1.2}
+    .sub{color:var(--muted);margin-top:6px}
+    .current-wrap{display:flex;gap:16px;align-items:center}
+    .temp{
+      font-size:56px;
+      font-weight:700;
+      line-height:1;
+    }
+    .meta{
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:10px;
+      margin-top:12px;
+    }
+    .meta div{
+      background:var(--accent);
+      border-radius:12px;
+      padding:10px 12px;
+      font-size:14px;
+    }
+    .pill{
+      display:inline-block;
+      background:var(--accent);
+      color:var(--primary);
+      padding:6px 10px;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:600;
+    }
+    .section-title{
+      font-size:18px;
+      font-weight:700;
+      margin:8px 0 12px;
+    }
+    .forecast-grid{
+      display:grid;
+      grid-template-columns:repeat(5,1fr);
+      gap:12px;
+    }
+    @media (max-width:800px){ .forecast-grid{ grid-template-columns:repeat(2,1fr);} }
+    @media (max-width:480px){ .forecast-grid{ grid-template-columns:1fr;} }
+    .day-card{
+      border:1px solid #e5e7eb;
+      border-radius:14px;
+      padding:12px;
+      text-align:center;
+    }
+    .small{font-size:12px;color:var(--muted)}
+    .row{
+      display:flex;justify-content:space-between;gap:8px;font-size:14px;margin:6px 0;
+    }
+    footer{color:var(--muted); font-size:12px; text-align:center; padding:16px}
+    .legend{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:8px}
+    .controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0 0}
+    button, select{
+      border:1px solid #d1d5db;
+      background:#fff;
+      border-radius:10px;
+      padding:8px 10px;
+      cursor:pointer;
+    }
+    .ok{background:#10b981;color:white;border:none}
+    a.inline{color:var(--primary);text-decoration:none}
+    .muted{color:var(--muted)
+    }
+    footer {
+  color: var(--muted); 
+  font-size: 12px; 
+  text-align: center; 
+  padding: 16px;
+}
+
+footer .author {
+  color: #1f05e9;      
+  font-weight: 700;   
+  font-size: 13px;   
+  text-transform: uppercase; 
+  letter-spacing: 1px; 
+}
+
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Cuaca Desa Pengadangan (Pringgasela)</h1>
+    <div class="sub">Detail kondisi saat ini + prakiraan 5 hari (data OpenWeatherMap)</div>
+  </header>
+
+  <div class="container">
+    <div class="grid">
+      <div class="card">
+        <div class="current-wrap">
+          <img id="iconNow" alt="ikon-cuaca" width="80" height="80" />
+          <div>
+            <div class="pill" id="descNow">Memuat...</div>
+            <div class="temp" id="tempNow">--°C</div>
+            <div class="muted" id="timeNow">—</div>
+          </div>
+        </div>
+        <div class="meta" style="margin-top:14px">
+          <div>Kelembapan: <b id="humid">—</b>%</div>
+          <div>Angin: <b id="wind">—</b> m/s</div>
+          <div>Tekanan: <b id="press">—</b> hPa</div>
+          <div>Awan: <b id="cloud">—</b>%</div>
+          <div>Terasa: <b id="feels">—</b>°C</div>
+          <div>Jarak Pandang: <b id="vis">—</b> m</div>
+        </div>
+        <div class="row small" style="margin-top:10px">
+          <span>Terbit: <b id="sunrise">—</b></span>
+          <span>Terbenam: <b id="sunset">—</b></span>
+          <span>Koordinat: <b>-8.5075, 116.4594</b></span>
+        </div>
+
+        <div class="controls">
+          <span class="small">Satuan:</span>
+          <select id="units">
+            <option value="metric" selected>Celcius (°C)</option>
+            <option value="imperial">Fahrenheit (°F)</option>
+          </select>
+          <button class="ok" id="refreshBtn">Muat Ulang</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">Grafik Suhu per 3 jam (24 jam ke depan)</div>
+        <canvas id="hourlyChart" height="200"></canvas>
+        <div class="legend">
+          <span>Garis: Suhu</span>
+          <span>Lingkaran: Titik prakiraan</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <div class="section-title">Prakiraan 5 Hari</div>
+      <div id="forecast" class="forecast-grid"></div>
+    </div>
+
+    <footer>
+      Sumber data: OpenWeatherMap. Dibuat oleh <span class="author">Sandika Taruna Kharisma</span> (tanpa menyalin konten BMKG).  
+      Titik koordinat: Pengadangan, Pringgasela (lat -8.5075, lon 116.4594).
+    </footer>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    // ====== KONFIGURASI DASAR ======
+    const API_KEY = "893d1d03bfcb7e08ac651cfaafd3bfb3"; 
+    const LOC = { name: "Pengadangan, Pringgasela", lat: -8.5075, lon: 116.4594 };
+    let UNITS = "metric"; // default
+
+    // ====== ELEMEN DOM ======
+    const iconNow = document.getElementById('iconNow');
+    const descNow = document.getElementById('descNow');
+    const tempNow = document.getElementById('tempNow');
+    const timeNow = document.getElementById('timeNow');
+    const humid = document.getElementById('humid');
+    const wind = document.getElementById('wind');
+    const press = document.getElementById('press');
+    const cloud = document.getElementById('cloud');
+    const feels = document.getElementById('feels');
+    const vis = document.getElementById('vis');
+    const sunrise = document.getElementById('sunrise');
+    const sunset = document.getElementById('sunset');
+    const unitsSel = document.getElementById('units');
+    const refreshBtn = document.getElementById('refreshBtn');
+    const forecastWrap = document.getElementById('forecast');
+
+    // ====== UTIL ======
+    const fmtTime = (unix, tzShift) => {
+      const d = new Date((unix + tzShift) * 1000);
+      return d.toUTCString().split(' ')[4].slice(0,5) + ' WITA';
+    };
+    const fmtDate = (unix, tzShift) => {
+      const d = new Date((unix + tzShift) * 1000);
+      const days = ['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
+      return days[d.getUTCDay()] + ', ' + d.getUTCDate().toString().padStart(2,'0') + '/' + (d.getUTCMonth()+1).toString().padStart(2,'0');
+    };
+    const unitTemp = () => UNITS === 'metric' ? '°C' : '°F';
+    const windUnit = () => UNITS === 'metric' ? 'm/s' : 'mph';
+
+    // ====== FETCH DATA OWM ======
+    async function getCurrent(){
+      const url = `https://api.openweathermap.org/data/2.5/weather?lat=${LOC.lat}&lon=${LOC.lon}&appid=${API_KEY}&units=${UNITS}&lang=id`;
+      const r = await fetch(url);
+      if(!r.ok) throw new Error('Gagal ambil current');
+      return r.json();
+    }
+    async function getForecast(){
+      // 5 hari, interval 3 jam
+      const url = `https://api.openweathermap.org/data/2.5/forecast?lat=${LOC.lat}&lon=${LOC.lon}&appid=${API_KEY}&units=${UNITS}&lang=id`;
+      const r = await fetch(url);
+      if(!r.ok) throw new Error('Gagal ambil forecast');
+      return r.json();
+    }
+
+    let chart; // Chart.js instance
+
+    function renderHourlyChart(labels, temps){
+      if(chart){ chart.destroy(); }
+      const ctx = document.getElementById('hourlyChart').getContext('2d');
+      chart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Suhu',
+            data: temps,
+            tension: .35,
+            fill: false,
+            pointRadius: 3
+          }]
+        },
+        options: {
+          responsive:true,
+          plugins:{ legend:{ display:false } },
+          scales:{
+            x:{ ticks:{ maxRotation:0, autoSkip:true } },
+            y:{ ticks:{ callback:(v)=> v + ' ' + unitTemp() } }
+          }
+        }
+      });
+    }
+
+    function groupByDay(list, tzShift){
+      const days = {};
+      list.forEach(item => {
+        const d = new Date((item.dt + tzShift) * 1000);
+        const key = d.getUTCFullYear()+'-'+(d.getUTCMonth()+1)+'-'+d.getUTCDate();
+        if(!days[key]) days[key] = [];
+        days[key].push(item);
+      });
+      return days;
+    }
+
+    function renderForecast5d(data){
+      // Kelompok per hari, ambil 5 hari ke depan
+      const tzShift = data.city.timezone || 0;
+      const grouped = groupByDay(data.list, tzShift);
+      const keys = Object.keys(grouped).slice(0,5);
+      forecastWrap.innerHTML = '';
+      keys.forEach(k => {
+        const arr = grouped[k];
+        const tmin = Math.min(...arr.map(x=>x.main.temp_min));
+        const tmax = Math.max(...arr.map(x=>x.main.temp_max));
+        const w = arr[Math.floor(arr.length/2)]; // ambil ikon tengah hari
+        const icon = w.weather?.[0]?.icon ?? '01d';
+        const desc = w.weather?.[0]?.description ?? '';
+        const card = document.createElement('div');
+        card.className = 'day-card';
+        card.innerHTML = `
+          <div class="small">${fmtDate(arr[0].dt, tzShift)}</div>
+          <img src="https://openweathermap.org/img/wn/${icon}@2x.png" alt="${desc}" width="80" height="80"/>
+          <div style="font-weight:600;margin-top:4px">${Math.round(tmin)} – ${Math.round(tmax)} ${unitTemp()}</div>
+          <div class="small" style="text-transform:capitalize">${desc}</div>
+        `;
+        forecastWrap.appendChild(card);
+      });
+    }
+
+    async function loadAll(){
+      try{
+        // CURRENT
+        const cur = await getCurrent();
+        const tzShift = cur.timezone || 0;
+        const w = cur.weather?.[0];
+        iconNow.src = `https://openweathermap.org/img/wn/${w?.icon || '01d'}@2x.png`;
+        iconNow.alt = w?.main || 'ikon';
+        descNow.textContent = (w?.description || '').replace(/^./, c=>c.toUpperCase());
+        tempNow.textContent = Math.round(cur.main.temp) + ' ' + unitTemp();
+        timeNow.textContent = 'Diperbarui: ' + fmtDate(cur.dt, tzShift) + ' • ' + fmtTime(cur.dt, tzShift);
+        humid.textContent = cur.main.humidity ?? '—';
+        wind.textContent = (cur.wind?.speed ?? '—') + ' ' + windUnit();
+        press.textContent = cur.main.pressure ?? '—';
+        cloud.textContent = cur.clouds?.all ?? '—';
+        feels.textContent = Math.round(cur.main.feels_like) + ' ' + unitTemp();
+        vis.textContent = cur.visibility ?? '—';
+        sunrise.textContent = fmtTime(cur.sys.sunrise, tzShift);
+        sunset.textContent = fmtTime(cur.sys.sunset, tzShift);
+
+        // FORECAST
+        const fc = await getForecast();
+        const tzShiftF = fc.city.timezone || 0;
+
+        // Hourly chart: ambil 8 data (24 jam) pertama
+        const first8 = fc.list.slice(0, 8);
+        const labels = first8.map(x => {
+          const d = new Date((x.dt + tzShiftF) * 1000);
+          return d.getUTCHours().toString().padStart(2,'0') + ':00';
+        });
+        const temps = first8.map(x => Math.round(x.main.temp));
+        renderHourlyChart(labels, temps);
+
+        // 5-day
+        renderForecast5d(fc);
+      } catch(e){
+        alert('Gagal memuat data cuaca. cek koneksi internet anda. dan coba lagi');
+        console.error(e);
+      }
+    }
+
+    // Events
+    unitsSel.addEventListener('change', (e)=>{
+      UNITS = e.target.value;
+      loadAll();
+    });
+    refreshBtn.addEventListener('click', ()=> loadAll());
+
+    // Init
+    loadAll();
+  </script>
+</body>
+</html>
